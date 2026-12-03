@@ -1,23 +1,14 @@
 ﻿BeamNG Modmarkeerder voor Windows
 
-1. Pak de hele ZIP uit in een map naar keuze.
-2. Sluit BeamNG voor de eerste installatie en dubbelklik op Start Modmarkeerder.cmd.
-   Het programma installeert de add-on in je mods-map en start BeamNG via Steam.
-   Gebruik Start Modmarkeerder.cmd voor elke sessie waarin je een lijst wilt.
-3. Stap in een modauto en druk op Ctrl+Alt+F10. De game toont welk pakket je markeert.
-   Druk opnieuw in een auto uit hetzelfde pakket om de markering te wissen.
-   Als de toets bezet is, zoek Modmarkeerder onder Opties > Besturing > Bindingen.
-4. Sluit BeamNG. Laat het venster van Modmarkeerder open totdat de lijst is geschreven.
-   Alleen als er markeringen overblijven, verschijnt er een tekstbestand op je bureaublad.
+1. Pak de hele ZIP uit en dubbelklik op BeamNG Modmarkeerder.exe.
+   Sluit BeamNG eenmalig als het programma de add-on moet installeren of bijwerken.
+2. Klik op Start BeamNG. Stap in een modauto en druk op Ctrl+Alt+F10.
+3. De lijst wordt automatisch bijgewerkt. Selecteer een regel en klik op
+   Verwijder markering om alleen die markering te wissen.
+4. Houd het venster open tot BeamNG afsluit. Open laatste lijst opent het
+   tekstbestand dat de helper op het bureaublad heeft opgeslagen.
 
-Het programma verwijdert geen pakketten. Eén pakket kan meerdere auto's bevatten.
-Bestanden uit mods/unpacked worden ondersteund als BeamNG hun fysieke pad kan vinden.
-Bij mods met alleen losse onderdelen of bij een onherkenbare bron verschijnt geen markering.
-Als de helper voortijdig stopt, blijven bestaande markeringen bewaard voor de volgende sessie.
-
-Andere gebruikersmap
-Geef het pad naar de actieve BeamNG-gebruikersmap door:
-"Start Modmarkeerder.cmd" -UserFolder "D:\BeamNG\current"
-
-Verwijderen
-Sluit BeamNG en verwijder modmarkeerder_beamng.zip uit de mods-map.
+Bij een bezette sneltoets kun je Modmarkeerder onder Opties > Besturing opzoeken.
+De tool verwijdert geen modbestanden. Een pakket kan meerdere auto's bevatten.
+Het kiezen van een markering in het venster verandert geen auto-instellingen.
+Gebruik -UserFolder om bij het starten een andere BeamNG-gebruikersmap op te geven.
