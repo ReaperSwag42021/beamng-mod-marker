@@ -1,0 +1,1 @@
+{"modmarkeerder_toggle": {"cat": "general", "order": 115, "ctx": "tlua", "onDown": "extensions.load('modmarkeerder'); if extensions.modmarkeerder then extensions.modmarkeerder.toggleCurrent() end", "title": "Modmarkeerder - markeer huidige automod", "desc": "Zet het modpakket van je huidige auto op de bureaubladlijst of haal het eraf."}}
