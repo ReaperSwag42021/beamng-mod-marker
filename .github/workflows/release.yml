@@ -1,0 +1,27 @@
+name: Publish Windows release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package the Windows app
+        run: |
+          zip "BeamNG-Modmarkeerder-${GITHUB_REF_NAME}.zip" \
+            "BeamNG Modmarkeerder.exe" Launcher.cs Modmarkeerder.ps1 \
+            Modmarkeerder.xaml modmarkeerder_beamng.zip README.md "Lees mij.txt"
+          unzip -t "BeamNG-Modmarkeerder-${GITHUB_REF_NAME}.zip"
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "BeamNG-Modmarkeerder-${GITHUB_REF_NAME}.zip" \
+            --verify-tag --title "BeamNG Modmarkeerder $GITHUB_REF_NAME" --notes-from-tag
