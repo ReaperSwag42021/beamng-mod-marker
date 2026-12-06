@@ -1,8 +1,9 @@
-﻿BeamNG Modmarkeerder voor Windows
+BeamNG Modmarkeerder voor Windows
 
 1. Pak de hele ZIP uit en dubbelklik op BeamNG Modmarkeerder.exe.
    Sluit BeamNG eenmalig als het programma de add-on moet installeren of bijwerken.
-2. Klik op Start BeamNG. Stap in een modauto en druk op Ctrl+Alt+F10.
+2. Klik op Start BeamNG. Gebruik Ctrl+Alt+F10 voor de verwijderlijst of
+   Ctrl+Alt+F11 voor Needs work/update. Druk opnieuw om die markering te wissen.
 3. De lijst wordt automatisch bijgewerkt. Selecteer een regel en klik op
    Verwijder markering om alleen die markering te wissen.
 4. Houd het venster open tot BeamNG afsluit. Open laatste lijst opent het

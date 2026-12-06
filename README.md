@@ -9,7 +9,7 @@ A Windows utility for sorting through your BeamNG.drive mod library. Flag a vehi
 1. Select **Code â†’ Download ZIP** and extract the archive.
 2. Close BeamNG.drive for first-time setup, then double-click **BeamNG Modmarkeerder.exe**. The dashboard opens without a command prompt. Click **Start BeamNG** to launch the game through Steam.
 3. Get into a modded vehicle and press **Ctrl+Alt+F10** to flag its package. Press it again in a vehicle from the same package to undo the flag.
-4. The dashboard shows flagged packages as you drive. To undo a flag, select its row and click **Verwijder markering**.
+4. Press **Ctrl+Alt+F11** to toggle **Needs work/update** for the current modded configuration. The dashboard labels both kinds of marks and the desktop report lists them under separate headings. To undo a flag, select its row and click **Verwijder markering**.
 5. Keep the helper window open until the game exits. If any flags remain, look for a timestamped **BeamNG - gemarkeerde automods** text file on your desktop.
 
 ## What the report contains

@@ -33,7 +33,7 @@ local function findPackage(filename)
   return relative:match('^(mods/unpacked/[^/]+)')
 end
 
-local function toggleCurrent()
+local function toggleCurrent(needsWork)
   local vehicle = be:getPlayerVehicle(0)
   if not vehicle then
     message('Stap eerst in een auto.')
@@ -66,6 +66,9 @@ local function toggleCurrent()
   end
 
   local key = package:lower()
+  if needsWork then
+    key = 'work:' .. key .. '|' .. tostring(config or model):lower()
+  end
   local current = queue[key]
   local dismissals = FS:fileExists(dismissalsPath) and jsonReadFile(dismissalsPath) or {}
   local dismissed = current and type(dismissals) == 'table' and dismissals[key] == (current.markId or '')
@@ -76,7 +79,7 @@ local function toggleCurrent()
     local info = core_vehicles.getModel(model)
     local modelInfo = info and info.model
     local name = modelInfo and modelInfo.Name or model
-    queue[key] = {name = name, model = model, package = package, config = config, markId = nextMarkId()}
+    queue[key] = {name = name, model = model, package = package, config = config, category = needsWork and 'work' or 'removal', markId = nextMarkId()}
   end
   jsonWriteFile(queuePath, queue, true)
   local saved = jsonReadFile(queuePath)
@@ -84,8 +87,10 @@ local function toggleCurrent()
     message('Opslaan mislukt.')
     return
   end
-  message(removing and ('Markering gewist: ' .. package) or ('Gemarkeerd: ' .. package))
+  local label = needsWork and 'Needs work/update' or 'Verwijderlijst'
+  message(label .. (removing and ' - markering gewist: ' or ' - gemarkeerd: ') .. package)
 end
 
 M.toggleCurrent = toggleCurrent
+M.toggleNeedsWork = function() toggleCurrent(true) end
 return M

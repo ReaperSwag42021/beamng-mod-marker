@@ -1,1 +1,18 @@
-{"modmarkeerder_toggle": {"cat": "general", "order": 115, "ctx": "tlua", "onDown": "extensions.load('modmarkeerder'); if extensions.modmarkeerder then extensions.modmarkeerder.toggleCurrent() end", "title": "Modmarkeerder - markeer huidige automod", "desc": "Zet het modpakket van je huidige auto op de bureaubladlijst of haal het eraf."}}
+{
+  "modmarkeerder_toggle": {
+    "cat": "general",
+    "order": 115,
+    "ctx": "tlua",
+    "onDown": "extensions.load('modmarkeerder'); if extensions.modmarkeerder then extensions.modmarkeerder.toggleCurrent() end",
+    "title": "Modmarkeerder - markeer huidige automod",
+    "desc": "Zet het modpakket van je huidige auto op de bureaubladlijst of haal het eraf."
+  },
+  "modmarkeerder_needs_work": {
+    "cat": "general",
+    "order": 116,
+    "ctx": "tlua",
+    "onDown": "extensions.load('modmarkeerder'); if extensions.modmarkeerder then extensions.modmarkeerder.toggleNeedsWork() end",
+    "title": "Modmarkeerder - Needs work/update",
+    "desc": "Mark or unmark the current mod vehicle configuration as needing work or an update."
+  }
+}

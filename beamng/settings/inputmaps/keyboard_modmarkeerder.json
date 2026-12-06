@@ -1,1 +1,14 @@
-{"displayName": "Keyboard", "imagePack": "keyboard", "bindings": [{"control": "ctrl alt f10", "action": "modmarkeerder_toggle"}]}
+{
+  "displayName": "Keyboard",
+  "imagePack": "keyboard",
+  "bindings": [
+    {
+      "control": "ctrl alt f10",
+      "action": "modmarkeerder_toggle"
+    },
+    {
+      "control": "ctrl alt f11",
+      "action": "modmarkeerder_needs_work"
+    }
+  ]
+}

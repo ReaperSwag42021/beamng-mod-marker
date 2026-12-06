@@ -49,6 +49,7 @@ function Get-Marks([string]$QueuePath, [string]$DismissalsPath) {
             Model = $mark.model
             Package = $mark.package
             Config = $mark.config
+            Category = if ($mark.category -eq 'work') {'Needs work/update'} else {'Verwijderlijst'}
         }
     }
 }
@@ -60,11 +61,14 @@ function Export-Marks([string]$GameFolder, [string]$DesktopFolder) {
         $stamp = Get-Date -Format 'yyyy-MM-dd HHmmss-fff'
         $result = Join-Path $DesktopFolder ("BeamNG - gemarkeerde automods $stamp.txt")
         $lines = @('Gemarkeerde BeamNG-automods', 'Een pakket kan meer dan één voertuig bevatten.', '')
-        foreach ($mark in $marks) {
-            $lines += $mark.Name + ' (' + $mark.Model + ')'
-            $lines += '  Pakket  ' + (Join-Path $GameFolder $mark.Package)
-            if ($mark.Config) { $lines += '  Uitvoering  ' + $mark.Config }
-            $lines += ''
+        foreach ($group in ($marks | Group-Object Category)) {
+            $lines += $group.Name + ' (' + $group.Count + ')'
+            foreach ($mark in $group.Group) {
+                $lines += $mark.Name + ' (' + $mark.Model + ')'
+                $lines += '  Pakket  ' + (Join-Path $GameFolder $mark.Package)
+                if ($mark.Config) { $lines += '  Uitvoering  ' + $mark.Config }
+                $lines += ''
+            }
         }
         [IO.File]::WriteAllLines($result, [string[]]$lines, [Text.UTF8Encoding]::new($true))
     }
@@ -166,7 +170,7 @@ try {
                 $script:wasRunning = $true
                 $script:startingUntil = $null
                 $launch.IsEnabled = $false
-                $status.Text = 'BeamNG draait. Druk in een modauto op Ctrl+Alt+F10.'
+                $status.Text = 'BeamNG draait. Gebruik Ctrl+Alt+F10 of Ctrl+Alt+F11 in een modauto.'
             } elseif (-not $running -and $script:wasRunning) {
                 $script:report = Export-Marks $UserFolder $desktop
                 $script:wasRunning = $false
