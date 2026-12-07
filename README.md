@@ -11,6 +11,8 @@
 3. Drive a mod vehicle and press **Ctrl+Alt+F10** to mark its package for removal, or **Ctrl+Alt+F11** to mark the current configuration as needing work. Press the same shortcut again to undo the mark.
 4. Review your saved marks in the dashboard. Select a row and click **Unmark selected** to undo a mark there.
 
+Click the **Mod Marker** icon at the top of the game screen to see both totals or toggle either mark for the vehicle you are driving. Click anywhere outside the panel to close it. The icon is hidden in first-person views.
+
 Marks stay in the app between sessions. Each entry shows the vehicle name, mod package path relative to the BeamNG user folder, and configuration when available. The app leaves your mod files in place.
 
 ## Settings

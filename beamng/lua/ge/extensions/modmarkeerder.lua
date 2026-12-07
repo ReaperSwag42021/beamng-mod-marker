@@ -7,6 +7,10 @@ local markSequence = 0
 local showShortcuts = true
 local preferenceTimer = 0
 local shortcutHint
+local markerIcon
+local resetPopup = false
+local countTimer = 0
+local removalCount, workCount
 
 local function refreshShortcuts()
   local controls = {}
@@ -29,31 +33,7 @@ local function refreshShortcuts()
     .. label('modmarkeerder_needs_work') .. '  Needs update'
 end
 
-local function drawShortcuts(dtReal)
-  local router = extensions.ui_router
-  local entry = router and router.getCurrent()
-  if not (entry and entry.request and entry.request.name == 'play') then return end
-  if (editor and editor.active) or not be:getPlayerVehicle(0) then return end
-
-  preferenceTimer = preferenceTimer - dtReal
-  if preferenceTimer <= 0 then
-    preferenceTimer = 1
-    if FS:fileExists(preferencesPath) then
-      local preferences = jsonReadFile(preferencesPath)
-      if type(preferences) == 'table' then showShortcuts = preferences.showShortcuts ~= false end
-    else
-      showShortcuts = true
-    end
-  end
-  if not showShortcuts then return end
-  if not shortcutHint then refreshShortcuts() end
-
-  local im = ui_imgui
-  local viewport = im.GetMainViewport()
-  local size = im.CalcTextSize(shortcutHint)
-  if viewport.Size.x < size.x + 24 then return end
-  local x = math.floor(viewport.Pos.x + (viewport.Size.x - size.x) * 0.5)
-  local y = math.floor(viewport.Pos.y + 14)
+local function drawShortcutHint(im, x, y, size)
   local draw = im.GetForegroundDrawList1()
   im.ImDrawList_AddRectFilled(draw, im.ImVec2(x - 9, y - 4),
     im.ImVec2(x + size.x + 9, y + size.y + 4), im.GetColorU322(im.ImVec4(0.06, 0.07, 0.09, 0.66)), 5)
@@ -145,10 +125,137 @@ local function toggleCurrent(needsWork)
   end
   local label = needsWork and 'Needs work/update' or 'Removal list'
   message(label .. (removing and ' - unmarked: ' or ' - marked: ') .. package)
+  countTimer = 0
+end
+
+local function readMarkMap(path)
+  if not FS:fileExists(path) then return {} end
+  local data = jsonReadFile(path)
+  if type(data) == 'table' then return data end
+end
+
+local function refreshMarkCounts()
+  local queue = readMarkMap(queuePath)
+  local dismissals = readMarkMap(dismissalsPath)
+  if not queue or not dismissals then
+    removalCount, workCount = nil, nil
+    return
+  end
+
+  removalCount, workCount = 0, 0
+  for key, mark in pairs(queue) do
+    if type(mark) == 'table' and type(mark.package) == 'string' and mark.package ~= ''
+        and dismissals[key] ~= (mark.markId or '') then
+      if mark.category == 'work' then
+        workCount = workCount + 1
+      else
+        removalCount = removalCount + 1
+      end
+    end
+  end
+end
+
+local function drawMarkerButton(im, x, y, buttonSize, dtReal)
+  local popupId = 'MarkedMods'
+  local iconSize = buttonSize - 6
+  local markerFlags = bit.bor(im.WindowFlags_NoDecoration, im.WindowFlags_NoMove,
+    im.WindowFlags_NoSavedSettings, im.WindowFlags_NoBackground, im.WindowFlags_NoFocusOnAppearing)
+  im.SetNextWindowPos(im.ImVec2(x, y), im.Cond_Always)
+  im.SetNextWindowSize(im.ImVec2(buttonSize, buttonSize), im.Cond_Always)
+  im.PushStyleVar2(im.StyleVar_WindowPadding, im.ImVec2(0, 0))
+  im.PushStyleVar2(im.StyleVar_WindowMinSize, im.ImVec2(1, 1))
+  local visible = im.Begin('##BeamNGModMarker', nil, markerFlags)
+  im.PopStyleVar(2)
+  if visible then
+    if not markerIcon then markerIcon = im.ImTextureHandler('/mod_info/MODMARKER/icon.png') end
+    im.PushStyleVar2(im.StyleVar_FramePadding, im.ImVec2(3, 3))
+    im.PushStyleVar1(im.StyleVar_FrameRounding, 5)
+    im.PushStyleColor2(im.Col_Button, im.ImVec4(0.06, 0.07, 0.09, 0.66))
+    local clicked
+    if markerIcon and markerIcon:getSize().x > 0 then
+      clicked = im.ImageButton('##ModMarkerIcon', markerIcon:getID(), im.ImVec2(iconSize, iconSize))
+    else
+      clicked = im.Button('M##ModMarkerIcon', im.ImVec2(buttonSize, buttonSize))
+    end
+    im.PopStyleColor()
+    im.PopStyleVar(2)
+    if im.IsItemHovered() then im.SetTooltip('BeamNG Mod Marker') end
+    if clicked then
+      resetPopup = false
+      countTimer = 0
+      im.OpenPopup(popupId)
+      im.SetNextWindowPos(im.ImVec2(x, y + buttonSize + 6), im.Cond_Appearing)
+    end
+    if im.BeginPopup(popupId) then
+      if resetPopup then
+        im.CloseCurrentPopup()
+      else
+        countTimer = countTimer - dtReal
+        if countTimer <= 0 then
+          refreshMarkCounts()
+          countTimer = 1
+        end
+        im.TextUnformatted('Marked mods')
+        im.Separator()
+        if removalCount then
+          im.TextUnformatted(string.format('Marked for removal  %d', removalCount))
+          im.TextUnformatted(string.format('Needs work or update  %d', workCount))
+        else
+          im.TextUnformatted('Counts unavailable')
+        end
+        im.Spacing()
+        if im.Button('Toggle removal mark', im.ImVec2(-1, 0)) then toggleCurrent(false) end
+        if im.Button('Toggle needs work mark', im.ImVec2(-1, 0)) then toggleCurrent(true) end
+      end
+      im.EndPopup()
+    end
+    resetPopup = false
+  end
+  im.End()
+end
+
+local function drawOverlay(dtReal)
+  local router = extensions.ui_router
+  local entry = router and router.getCurrent()
+  if not (entry and entry.request and entry.request.name == 'play')
+      or (editor and editor.active) or not be:getPlayerVehicle(0) then
+    resetPopup = true
+    return
+  end
+
+  preferenceTimer = preferenceTimer - dtReal
+  if preferenceTimer <= 0 then
+    preferenceTimer = 1
+    if FS:fileExists(preferencesPath) then
+      local preferences = jsonReadFile(preferencesPath)
+      if type(preferences) == 'table' then showShortcuts = preferences.showShortcuts ~= false end
+    else
+      showShortcuts = true
+    end
+  end
+
+  local camName = core_camera and core_camera.getActiveCamName(0)
+  local showIcon = camName and camName ~= 'driver' and camName ~= 'unicycle' and not camName:match('^occupant%.')
+  if not showIcon then resetPopup = true end
+  if not showIcon and not showShortcuts then return end
+  if not shortcutHint then refreshShortcuts() end
+
+  local im = ui_imgui
+  local viewport = im.GetMainViewport()
+  local size = im.CalcTextSize(shortcutHint)
+  local buttonSize = math.max(24, math.ceil(size.y + 8))
+  local showHint = showShortcuts and viewport.Size.x >= size.x + (showIcon and 104 or 24)
+  local x = math.floor(viewport.Pos.x + (viewport.Size.x - size.x) * 0.5)
+  local y = math.floor(viewport.Pos.y + 14)
+  if showHint then drawShortcutHint(im, x, y, size) end
+  if showIcon then
+    local buttonX = showHint and (x - buttonSize - 15) or math.floor(viewport.Pos.x + (viewport.Size.x - buttonSize) * 0.5)
+    drawMarkerButton(im, buttonX, y - 4, buttonSize, dtReal)
+  end
 end
 
 M.toggleCurrent = toggleCurrent
 M.toggleNeedsWork = function() toggleCurrent(true) end
 M.onInputBindingsChanged = refreshShortcuts
-M.onUpdate = drawShortcuts
+M.onUpdate = drawOverlay
 return M

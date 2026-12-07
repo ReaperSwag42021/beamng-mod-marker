@@ -7,7 +7,10 @@ BeamNG Mod Marker for Windows
    as needing an update. Press the same shortcut again to undo the mark.
 3. Marks are saved automatically and stay in the dashboard between sessions.
    Select a row and click Unmark selected to remove that mark.
-4. Open Settings to change auto-minimize or the in-game shortcut hints.
+4. Click the Mod Marker icon at the top of the game screen to see both totals
+   and toggle marks for your current vehicle. Click outside to close the panel.
+   The icon is hidden in first-person views.
+5. Open Settings to change auto-minimize or the in-game shortcut hints.
 
 To rebind the shortcuts, search for Mod Marker under Options > Controls.
 The app leaves your mod files in place. A package can contain several vehicles.
