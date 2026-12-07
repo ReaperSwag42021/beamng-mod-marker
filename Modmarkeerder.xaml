@@ -40,16 +40,25 @@
         <DockPanel Margin="0,0,0,24">
             <Button x:Name="LaunchButton" DockPanel.Dock="Right" VerticalAlignment="Center"
                     Content="Start BeamNG" Background="#FF9C5C" Foreground="#17110E" BorderBrush="#FF9C5C"/>
+            <Button x:Name="SettingsButton" DockPanel.Dock="Right" VerticalAlignment="Center"
+                    Content="Settings" Margin="0,0,8,0">
+                <Button.ContextMenu>
+                    <ContextMenu Placement="Bottom">
+                        <MenuItem Header="Minimize when BeamNG starts" IsCheckable="True"/>
+                        <MenuItem Header="Show in-game shortcut hints" IsCheckable="True"/>
+                    </ContextMenu>
+                </Button.ContextMenu>
+            </Button>
             <Image x:Name="AppMark" DockPanel.Dock="Left" Width="54" Height="54" Margin="0,0,14,0" VerticalAlignment="Center"/>
             <StackPanel>
                 <TextBlock Text="BeamNG Modmarkeerder" FontSize="30" FontWeight="SemiBold"/>
-                <TextBlock Text="Ctrl+Alt+F10  Verwijderlijst   |   Ctrl+Alt+F11  Needs work/update"
+                <TextBlock Text="Default keys   Ctrl+Alt+F10  Mark for removal   |   Ctrl+Alt+F11  Needs update"
                            Foreground="#B4BECC" Margin="0,5,12,0" TextWrapping="Wrap"/>
             </StackPanel>
         </DockPanel>
         <DockPanel Grid.Row="1" Margin="0,0,0,10">
-            <Button x:Name="RemoveButton" DockPanel.Dock="Right" Content="Verwijder markering" IsEnabled="False"/>
-            <TextBlock x:Name="MarkCount" Text="0 gemarkeerde mods" VerticalAlignment="Center" FontWeight="SemiBold"/>
+            <Button x:Name="RemoveButton" DockPanel.Dock="Right" Content="Unmark selected" IsEnabled="False"/>
+            <TextBlock x:Name="MarkCount" Text="0 marked mods" VerticalAlignment="Center" FontWeight="SemiBold"/>
         </DockPanel>
         <Border Grid.Row="2" Background="#1B222C" BorderBrush="#354050" BorderThickness="1" CornerRadius="8">
             <Grid>
@@ -86,18 +95,27 @@
                                 <TextBlock Text="{Binding Category}" Foreground="#FF9C5C" Margin="0,3,0,0"/>
                                 <TextBlock Text="{Binding Package}" Foreground="#B4BECC" Margin="0,3,0,0"
                                            TextTrimming="CharacterEllipsis" ToolTip="{Binding Package}"/>
+                                <TextBlock Text="{Binding Config}" Foreground="#B4BECC" Margin="0,2,0,0"
+                                           TextTrimming="CharacterEllipsis" ToolTip="{Binding Config}">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Config}" Value="{x:Null}">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
                             </StackPanel>
                         </DataTemplate>
                     </ListBox.ItemTemplate>
                 </ListBox>
-                <TextBlock x:Name="EmptyList" Text="Je lijst is leeg." Foreground="#B4BECC" IsHitTestVisible="False"
+                <TextBlock x:Name="EmptyList" Text="No marked mods yet." Foreground="#B4BECC" IsHitTestVisible="False"
                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
             </Grid>
         </Border>
-        <DockPanel Grid.Row="3" Margin="0,16,0,0">
-            <Button x:Name="OpenReportButton" DockPanel.Dock="Right" Content="Open laatste lijst" IsEnabled="False"/>
-            <TextBlock x:Name="StatusText" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="#B4BECC"
-                       Margin="0,0,12,0" Text="Laat dit venster open. De lijst wordt bij afsluiten van BeamNG opgeslagen."/>
-        </DockPanel>
+        <TextBlock Grid.Row="3" x:Name="StatusText" Margin="0,16,0,0"
+                   TextWrapping="Wrap" Foreground="#B4BECC" Text="Marks are saved automatically and kept between sessions."/>
     </Grid>
 </Window>

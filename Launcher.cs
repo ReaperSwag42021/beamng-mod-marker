@@ -14,13 +14,13 @@ internal static class Launcher
             string folder = AppDomain.CurrentDomain.BaseDirectory;
             string script = Path.Combine(folder, "Modmarkeerder.ps1");
             if (!File.Exists(script))
-                throw new FileNotFoundException("Pak de hele ZIP uit en laat alle bestanden bij elkaar staan.");
+                throw new FileNotFoundException("Extract the entire ZIP and keep all the files together.");
 
             string arguments = "-NoProfile -STA -WindowStyle Hidden -ExecutionPolicy Bypass -File " + Quote(script);
             if (args.Length != 0)
             {
                 if (args.Length != 2 || !string.Equals(args[0], "-UserFolder", StringComparison.OrdinalIgnoreCase))
-                    throw new ArgumentException("Optioneel gebruik: BeamNG Modmarkeerder.exe -UserFolder <map>");
+                    throw new ArgumentException("Optional usage: BeamNG Modmarkeerder.exe -UserFolder <folder>");
                 arguments += " -UserFolder " + Quote(Path.GetFullPath(args[1]));
             }
 
@@ -36,7 +36,7 @@ internal static class Launcher
             using (Process child = Process.Start(start))
             {
                 if (child == null)
-                    throw new InvalidOperationException("Het Modmarkeerder-venster kon niet worden gestart.");
+                    throw new InvalidOperationException("The Modmarkeerder window could not be started.");
             }
         }
         catch (Exception error)

@@ -1,0 +1,14 @@
+BeamNG Modmarkeerder for Windows
+
+1. Extract the entire ZIP and open BeamNG Modmarkeerder.exe.
+   Close BeamNG once if the app needs to install or update its add-on.
+2. Click Start BeamNG. While driving a mod vehicle, press Ctrl+Alt+F10
+   to mark its package for removal or Ctrl+Alt+F11 to mark its configuration
+   as needing an update. Press the same shortcut again to undo the mark.
+3. Marks are saved automatically and stay in the dashboard between sessions.
+   Select a row and click Unmark selected to remove that mark.
+4. Open Settings to change auto-minimize or the in-game shortcut hints.
+
+To rebind the shortcuts, search for Modmarkeerder under Options > Controls.
+The app leaves your mod files in place. A package can contain several vehicles.
+Use -UserFolder to start the app with a different BeamNG user folder.

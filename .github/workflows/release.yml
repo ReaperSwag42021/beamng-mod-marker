@@ -17,7 +17,7 @@ jobs:
         run: |
           zip "BeamNG-Modmarkeerder-${GITHUB_REF_NAME}.zip" \
             "BeamNG Modmarkeerder.exe" Launcher.cs Modmarkeerder.ps1 \
-            Modmarkeerder.xaml Modmarkeerder.ico Modmarkeerder.png modmarkeerder_beamng.zip README.md "Lees mij.txt"
+            Modmarkeerder.xaml Modmarkeerder.ico Modmarkeerder.png modmarkeerder_beamng.zip README.md "Quick start.txt"
           unzip -t "BeamNG-Modmarkeerder-${GITHUB_REF_NAME}.zip"
       - name: Publish the release
         env:

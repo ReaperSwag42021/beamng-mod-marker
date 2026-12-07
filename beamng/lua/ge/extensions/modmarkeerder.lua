@@ -2,7 +2,63 @@ local M = {}
 local jbeamIO = require('jbeam/io')
 local queuePath = '/settings/modmarkeerder_queue.json'
 local dismissalsPath = '/settings/modmarkeerder_dismissals.json'
+local preferencesPath = '/settings/modmarkeerder_preferences.json'
 local markSequence = 0
+local showShortcuts = true
+local preferenceTimer = 0
+local shortcutHint
+
+local function refreshShortcuts()
+  local controls = {}
+  for _, device in ipairs(core_input_bindings and core_input_bindings.bindings or {}) do
+    if device.devname:match('^keyboard') then
+      for _, binding in ipairs(device.contents.bindings) do
+        if not binding.unused then
+          controls[binding.action] = controls[binding.action] or binding.control
+        end
+      end
+    end
+  end
+
+  local function label(action)
+    local control = controls[action]
+    return control and control:upper():gsub('%s+', '+') or 'Unbound'
+  end
+
+  shortcutHint = label('modmarkeerder_toggle') .. '  Mark for removal   |   '
+    .. label('modmarkeerder_needs_work') .. '  Needs update'
+end
+
+local function drawShortcuts(dtReal)
+  local router = extensions.ui_router
+  local entry = router and router.getCurrent()
+  if not (entry and entry.request and entry.request.name == 'play') then return end
+  if (editor and editor.active) or not be:getPlayerVehicle(0) then return end
+
+  preferenceTimer = preferenceTimer - dtReal
+  if preferenceTimer <= 0 then
+    preferenceTimer = 1
+    if FS:fileExists(preferencesPath) then
+      local preferences = jsonReadFile(preferencesPath)
+      if type(preferences) == 'table' then showShortcuts = preferences.showShortcuts ~= false end
+    else
+      showShortcuts = true
+    end
+  end
+  if not showShortcuts then return end
+  if not shortcutHint then refreshShortcuts() end
+
+  local im = ui_imgui
+  local viewport = im.GetMainViewport()
+  local size = im.CalcTextSize(shortcutHint)
+  if viewport.Size.x < size.x + 24 then return end
+  local x = math.floor(viewport.Pos.x + (viewport.Size.x - size.x) * 0.5)
+  local y = math.floor(viewport.Pos.y + 14)
+  local draw = im.GetForegroundDrawList1()
+  im.ImDrawList_AddRectFilled(draw, im.ImVec2(x - 9, y - 4),
+    im.ImVec2(x + size.x + 9, y + size.y + 4), im.GetColorU322(im.ImVec4(0.06, 0.07, 0.09, 0.66)), 5)
+  im.ImDrawList_AddText1(draw, im.ImVec2(x, y), im.GetColorU322(im.ImVec4(0.91, 0.93, 0.96, 0.86)), shortcutHint)
+end
 
 local function nextMarkId()
   markSequence = markSequence + 1
@@ -36,7 +92,7 @@ end
 local function toggleCurrent(needsWork)
   local vehicle = be:getPlayerVehicle(0)
   if not vehicle then
-    message('Stap eerst in een auto.')
+    message('Get into a vehicle first.')
     return
   end
 
@@ -52,14 +108,14 @@ local function toggleCurrent(needsWork)
     or findPackage('/vehicles/' .. model .. '/info.json')
     or findPackage(config)
   if not package then
-    message('Geen modpakket gevonden voor ' .. model .. '.')
+    message('No mod package found for ' .. model .. '.')
     return
   end
 
   local queue = jsonReadFile(queuePath)
   if type(queue) ~= 'table' then
     if FS:fileExists(queuePath) then
-      message('De lijst kon niet worden gelezen.')
+      message('Could not read the marked mods.')
       return
     end
     queue = {}
@@ -84,13 +140,15 @@ local function toggleCurrent(needsWork)
   jsonWriteFile(queuePath, queue, true)
   local saved = jsonReadFile(queuePath)
   if type(saved) ~= 'table' or (saved[key] == nil) ~= removing then
-    message('Opslaan mislukt.')
+    message('Could not save the mark.')
     return
   end
-  local label = needsWork and 'Needs work/update' or 'Verwijderlijst'
-  message(label .. (removing and ' - markering gewist: ' or ' - gemarkeerd: ') .. package)
+  local label = needsWork and 'Needs work/update' or 'Removal list'
+  message(label .. (removing and ' - unmarked: ' or ' - marked: ') .. package)
 end
 
 M.toggleCurrent = toggleCurrent
 M.toggleNeedsWork = function() toggleCurrent(true) end
+M.onInputBindingsChanged = refreshShortcuts
+M.onUpdate = drawShortcuts
 return M

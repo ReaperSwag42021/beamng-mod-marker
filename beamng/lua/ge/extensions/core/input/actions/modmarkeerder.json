@@ -4,8 +4,8 @@
     "order": 115,
     "ctx": "tlua",
     "onDown": "extensions.load('modmarkeerder'); if extensions.modmarkeerder then extensions.modmarkeerder.toggleCurrent() end",
-    "title": "Modmarkeerder - markeer huidige automod",
-    "desc": "Zet het modpakket van je huidige auto op de bureaubladlijst of haal het eraf."
+    "title": "Modmarkeerder - Mark for removal",
+    "desc": "Mark or unmark the current vehicle's mod package for removal."
   },
   "modmarkeerder_needs_work": {
     "cat": "general",

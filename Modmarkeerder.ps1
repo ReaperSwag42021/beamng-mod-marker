@@ -15,7 +15,7 @@ function Read-Map([string]$Path) {
         $json = [IO.File]::ReadAllText($Path)
         if ($json.Trim() -eq '[]') { return $map }
         $decoded = ConvertFrom-Json -InputObject $json -ErrorAction Stop
-        if ($decoded -isnot [pscustomobject]) { throw "Ongeldige lijst: $Path" }
+        if ($decoded -isnot [pscustomobject]) { throw "Invalid JSON object: $Path" }
         foreach ($property in $decoded.PSObject.Properties) { $map[$property.Name] = $property.Value }
     }
     return $map
@@ -49,32 +49,9 @@ function Get-Marks([string]$QueuePath, [string]$DismissalsPath) {
             Model = $mark.model
             Package = $mark.package
             Config = $mark.config
-            Category = if ($mark.category -eq 'work') {'Needs work/update'} else {'Verwijderlijst'}
+            Category = if ($mark.category -eq 'work') {'Needs work/update'} else {'Removal list'}
         }
     }
-}
-
-function Export-Marks([string]$GameFolder, [string]$DesktopFolder) {
-    $marks = @(Get-Marks $queue $dismissals | Sort-Object Name, Package)
-    $result = $null
-    if ($marks.Count) {
-        $stamp = Get-Date -Format 'yyyy-MM-dd HHmmss-fff'
-        $result = Join-Path $DesktopFolder ("BeamNG - gemarkeerde automods $stamp.txt")
-        $lines = @('Gemarkeerde BeamNG-automods', 'Een pakket kan meer dan één voertuig bevatten.', '')
-        foreach ($group in ($marks | Group-Object Category)) {
-            $lines += $group.Name + ' (' + $group.Count + ')'
-            foreach ($mark in $group.Group) {
-                $lines += $mark.Name + ' (' + $mark.Model + ')'
-                $lines += '  Pakket  ' + (Join-Path $GameFolder $mark.Package)
-                if ($mark.Config) { $lines += '  Uitvoering  ' + $mark.Config }
-                $lines += ''
-            }
-        }
-        [IO.File]::WriteAllLines($result, [string[]]$lines, [Text.UTF8Encoding]::new($true))
-    }
-    if ([IO.File]::Exists($queue)) { Write-Map $queue @{} }
-    if ([IO.File]::Exists($dismissals)) { Write-Map $dismissals @{} }
-    return $result
 }
 
 function Install-Addon {
@@ -82,7 +59,7 @@ function Install-Addon {
     $addon = Join-Path $PSScriptRoot 'modmarkeerder_beamng.zip'
     if ((Test-Path -LiteralPath $installed) -and (Get-FileHash -LiteralPath $addon).Hash -eq
         (Get-FileHash -LiteralPath $installed).Hash) { return }
-    if (@(Get-Game).Count) { throw 'Sluit BeamNG eenmalig om de bijgewerkte add-on te installeren.' }
+    if (@(Get-Game).Count) { throw 'Close BeamNG to install the updated add-on.' }
     New-Item -ItemType Directory -Force -Path (Split-Path -Parent $installed) | Out-Null
     Copy-Item -LiteralPath $addon -Destination $installed -Force
 }
@@ -99,23 +76,34 @@ function Update-List {
             Select-Object -First 1
     }
     $empty.Visibility = if ($marks.Count) {'Collapsed'} else {'Visible'}
-    $count.Text = if ($marks.Count -eq 1) {'1 gemarkeerde mod'} else {"$($marks.Count) gemarkeerde mods"}
+    $count.Text = if ($marks.Count -eq 1) {'1 marked mod'} else {"$($marks.Count) marked mods"}
+}
+
+function Minimize-Dashboard {
+    if ($autoMinimize.IsChecked -and $window.WindowState -ne 'Minimized') {
+        $script:stateBeforeMinimize = $window.WindowState
+        $window.WindowState = 'Minimized'
+    }
+}
+
+function Restore-Dashboard {
+    if ($null -ne $script:stateBeforeMinimize -and $window.WindowState -eq 'Minimized') {
+        $window.WindowState = $script:stateBeforeMinimize
+    }
+    $script:stateBeforeMinimize = $null
 }
 
 try {
     try { $ownsMutex = $mutex.WaitOne(0) }
     catch [Threading.AbandonedMutexException] { $ownsMutex = $true }
-    if (-not $ownsMutex) { throw 'Modmarkeerder staat al open.' }
+    if (-not $ownsMutex) { throw 'Modmarkeerder is already open.' }
     if (-not (Test-Path -LiteralPath $UserFolder -PathType Container)) {
-        throw 'BeamNG-gebruikersmap niet gevonden. Gebruik -UserFolder met het juiste pad.'
-    }
-    $desktop = [Environment]::GetFolderPath('DesktopDirectory')
-    if (-not $desktop -or -not (Test-Path -LiteralPath $desktop -PathType Container)) {
-        throw 'Windows-bureaublad niet gevonden.'
+        throw 'BeamNG user folder was not found. Use -UserFolder to specify its path.'
     }
     $settings = Join-Path $UserFolder 'settings'
     $queue = Join-Path $settings 'modmarkeerder_queue.json'
     $dismissals = Join-Path $settings 'modmarkeerder_dismissals.json'
+    $preferencesPath = Join-Path $settings 'modmarkeerder_preferences.json'
 
     [xml]$layout = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'Modmarkeerder.xaml') -Raw -Encoding UTF8
     $reader = [Xml.XmlNodeReader]::new($layout)
@@ -128,11 +116,40 @@ try {
     $status = $window.FindName('StatusText')
     $launch = $window.FindName('LaunchButton')
     $remove = $window.FindName('RemoveButton')
-    $open = $window.FindName('OpenReportButton')
+    $settingsButton = $window.FindName('SettingsButton')
+    $settingsMenu = $settingsButton.ContextMenu
+    $settingsMenu.PlacementTarget = $settingsButton
+    $autoMinimize = $settingsMenu.Items[0]
+    $showShortcuts = $settingsMenu.Items[1]
+    try { $preferences = Read-Map $preferencesPath }
+    catch {
+        $preferences = @{}
+        $status.Text = 'Settings could not be read. Defaults are active.'
+    }
+    $autoMinimize.IsChecked = $preferences.autoMinimize -ne $false
+    $showShortcuts.IsChecked = $preferences.showShortcuts -ne $false
     $script:signature = $null
-    $script:report = $null
     $script:wasRunning = $false
     $script:startingUntil = $null
+    $script:stateBeforeMinimize = $null
+
+    $settingsButton.Add_Click({ $settingsMenu.IsOpen = $true })
+    $savePreferences = {
+        param($item, $eventArgs)
+        try {
+            [void][IO.Directory]::CreateDirectory($settings)
+            Write-Map $preferencesPath @{
+                autoMinimize = $autoMinimize.IsChecked
+                showShortcuts = $showShortcuts.IsChecked
+            }
+        }
+        catch {
+            $item.IsChecked = -not $item.IsChecked
+            $status.Text = "Could not save settings. $($_.Exception.Message)"
+        }
+    }
+    $autoMinimize.Add_Click($savePreferences)
+    $showShortcuts.Add_Click($savePreferences)
 
     $list.Add_SelectionChanged({ $remove.IsEnabled = $null -ne $list.SelectedItem })
     $remove.Add_Click({
@@ -143,7 +160,7 @@ try {
             $map[$selected.Key] = $selected.Id
             Write-Map $dismissals $map
             Update-List
-            $status.Text = "Markering verwijderd voor $($selected.Name)."
+            $status.Text = "Removed the mark for $($selected.Name)."
         }
         catch { $status.Text = $_.Exception.Message }
     })
@@ -154,12 +171,9 @@ try {
             Start-Process 'steam://rungameid/284160'
             $script:startingUntil = (Get-Date).AddMinutes(5)
             $launch.IsEnabled = $false
-            $status.Text = 'BeamNG wordt gestart. Kies Starten als de Steam-launcher opent.'
+            $status.Text = 'Starting BeamNG. Choose Launch if Steam shows a launch dialog.'
+            Minimize-Dashboard
         }
-        catch { $status.Text = $_.Exception.Message }
-    })
-    $open.Add_Click({
-        try { if ($script:report) { Invoke-Item -LiteralPath $script:report } }
         catch { $status.Text = $_.Exception.Message }
     })
 
@@ -170,19 +184,20 @@ try {
             $running = @(Get-Game).Count -gt 0
             if ($running -and -not $script:wasRunning) {
                 $script:wasRunning = $true
+                if (-not $script:startingUntil) { Minimize-Dashboard }
                 $script:startingUntil = $null
                 $launch.IsEnabled = $false
-                $status.Text = 'BeamNG draait. Gebruik Ctrl+Alt+F10 of Ctrl+Alt+F11 in een modauto.'
+                $status.Text = 'BeamNG is running. You can review your marks here during play.'
             } elseif (-not $running -and $script:wasRunning) {
-                $script:report = Export-Marks $UserFolder $desktop
                 $script:wasRunning = $false
                 $launch.IsEnabled = $true
-                $open.IsEnabled = [bool]$script:report
-                $status.Text = if ($script:report) {'Lijst opgeslagen op je bureaublad.'} else {'Sessie afgesloten zonder markeringen.'}
+                $status.Text = 'BeamNG has closed. Your marks are saved here.'
+                Restore-Dashboard
             } elseif ($script:startingUntil -and (Get-Date) -ge $script:startingUntil) {
                 $script:startingUntil = $null
                 $launch.IsEnabled = $true
-                $status.Text = 'BeamNG is nog niet gestart. Probeer opnieuw of start het spel via Steam.'
+                $status.Text = 'BeamNG did not start. Try again or launch it through Steam.'
+                Restore-Dashboard
             }
             Update-List
         }
@@ -191,7 +206,7 @@ try {
         }
         catch { $status.Text = $_.Exception.Message }
     })
-    try { Install-Addon }
+    try { Install-Addon; Update-List }
     catch { $status.Text = $_.Exception.Message }
     $timer.Start()
     try { [void]$window.ShowDialog() }
