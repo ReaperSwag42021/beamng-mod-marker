@@ -1,4 +1,4 @@
-name: Publish Windows release
+name: Publish BeamNG mod release
 
 on:
   push:
@@ -13,15 +13,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Package the Windows app
+      - name: Prepare the BeamNG add-on
         run: |
-          zip "BeamNG-Mod-Marker-${GITHUB_REF_NAME}.zip" \
-            "BeamNG Mod Marker.exe" Launcher.cs Modmarkeerder.ps1 \
-            Modmarkeerder.xaml Modmarkeerder.ico Modmarkeerder.png modmarkeerder_beamng.zip README.md "Quick start.txt"
-          unzip -t "BeamNG-Mod-Marker-${GITHUB_REF_NAME}.zip"
+          unzip -t modmarkeerder_beamng.zip
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" "BeamNG-Mod-Marker-${GITHUB_REF_NAME}.zip" \
+          gh release create "$GITHUB_REF_NAME" modmarkeerder_beamng.zip \
             --verify-tag --title "BeamNG Mod Marker $GITHUB_REF_NAME" --notes-from-tag

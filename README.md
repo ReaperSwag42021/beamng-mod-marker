@@ -1,49 +1,39 @@
 # BeamNG Mod Marker
 
-<img src="Modmarkeerder.png" width="72" alt="BeamNG Mod Marker icon">
+<img src="beamng/mod_info/MODMARKER/icon.png" width="72" alt="BeamNG Mod Marker icon">
 
-**Mark BeamNG.drive vehicle mods while you drive and review them in a Windows dashboard.**
+Mark vehicle mod ZIPs for deletion or review directly in BeamNG.drive.
 
-[Download the latest Windows release](../../releases/latest)
+## Install
 
-## Quick start
+1. Download **modmarkeerder_beamng.zip** from [Releases](../../releases).
+2. With BeamNG closed, place the ZIP in your BeamNG user folder's **mods** directory. Keep it zipped and replace the old copy if you are upgrading.
+3. Start BeamNG normally and make sure **BeamNG Mod Marker** is enabled in the Mod Manager.
 
-1. Download **BeamNG-Mod-Marker-vX.Y.Z.zip** under **Assets** and extract it.
-2. With BeamNG.drive closed, open **BeamNG Mod Marker.exe**. The app installs or updates the game add-on on startup. If you already have the app open when you upgrade, close and reopen it.
-3. Click **Start BeamNG** to launch the game through Steam, then spawn a modded vehicle.
+## Mark and review mods
 
-## Mark mods in-game
+Click the Mod Marker icon centered at the top of the screen in an external camera view. The panel shows both pending counts and actions for the vehicle you are controlling.
 
-| Default shortcut | What it marks |
+- **Mark for deletion** queues the vehicle's ZIP for permanent deletion at normal game exit.
+- **Mark as needing work** queues the ZIP for a move into **mods/needs-work** at normal game exit. BeamNG scans this folder on the next launch.
+- **Undo current vehicle mark** clears the current vehicle's pending action. The button is enabled when its package is marked.
+- **View marked mods and shortcuts** expands the panel to show the package names and paths, an **Undo** button for each entry, and the current keyboard bindings.
+
+Click outside the panel to close it. The icon is hidden in first-person views. The shortcuts remain available there.
+
+| Default shortcut | Action |
 | --- | --- |
-| **Ctrl+Alt+F10** | The vehicle's entire mod package for removal. A package can contain several vehicles or configurations. |
-| **Ctrl+Alt+F11** | The current vehicle configuration as needing work or an update. |
+| **Ctrl+Alt+F10** | Mark the current ZIP for deletion or undo its deletion mark |
+| **Ctrl+Alt+F11** | Mark the current ZIP as needing work or undo its needs-work mark |
 
-Click the **Mod Marker** icon at the top of the game screen to see both totals. **Toggle removal mark** and **Toggle needs work mark** do the same thing as the shortcuts. Use either action again to clear its mark. Click anywhere outside the panel to close it. The icon is hidden in first-person views, where you can still use the shortcuts.
+## What happens on exit
 
-## Review saved marks
+A mark applies to the whole ZIP, which may contain several vehicles or configurations. Each ZIP can have one pending action at a time. ZIPs that changed since marking, moves that would overwrite a ZIP, and failed file operations stay queued with an explanation in the list. An interrupted or crashed session keeps saved marks for review when you next play.
 
-The Windows dashboard keeps your marks between sessions. Each row shows the vehicle name, package path relative to the BeamNG user folder, and configuration when available. Select a row and click **Unmark selected** to clear it. Marking a package for removal leaves its files in place for you to review.
-
-## Settings
-
-- **Minimize when BeamNG starts** minimizes the dashboard and restores it when the game closes.
-- **Show in-game shortcut hints** displays a small strip at the top of the screen while driving. It shows the current keyboard bindings.
-
-Both settings are enabled by default and can be changed in the dashboard.
-
-## Troubleshooting
-
-| Problem | What to check |
-| --- | --- |
-| Shortcut does nothing | Enable the add-on in the Mod Manager. To rebind it, search for **Mod Marker** under **Options > Controls**. |
-| In-game icon is missing | Switch out of first person. If you just upgraded, close BeamNG and reopen the dashboard so it installs the updated add-on. |
-| No marks appeared | Check that the dashboard uses the same BeamNG user folder as the game and mark a modded vehicle. |
-| Custom BeamNG user folder | Start the launcher with **-UserFolder** followed by the path to the active user folder. |
-| Package not detected | Standalone ZIPs and identifiable packages under **mods/unpacked** are supported. Some loose parts cannot be mapped to a package. |
+The supported targets are vehicle packages stored as ZIPs in the active BeamNG user folder's **mods** directory. Built-in vehicles, loose files, and unpacked mods are excluded. Marks from the former Windows dashboard were review notes and are ignored by this version.
 
 ## Source and uninstall
 
-The Windows dashboard uses **Modmarkeerder.ps1** and **Modmarkeerder.xaml**. The launcher source is in **Launcher.cs**. The add-on source is in the [beamng directory](beamng). Repack its contents as **modmarkeerder_beamng.zip** after editing.
+The [beamng directory](beamng) contains the add-on source. To build it, zip that directory's **contents** as **modmarkeerder_beamng.zip**. The resulting ZIP should start with **lua**, **scripts**, **settings**, and **mod_info** at its root.
 
-To uninstall, close BeamNG.drive and remove **modmarkeerder_beamng.zip** from the BeamNG user folder's **mods** directory.
+To uninstall, close BeamNG and remove **modmarkeerder_beamng.zip** from the user folder's **mods** directory.
