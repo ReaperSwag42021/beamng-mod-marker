@@ -1,2 +1,2 @@
-setExtensionUnloadMode('mod_marker', 'manual')
-extensions.load('mod_marker')
+setExtensionUnloadMode('mod__marker', 'manual')
+extensions.load('mod__marker')

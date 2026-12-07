@@ -1,1 +1,7 @@
-{"title":"BeamNG Mod Marker","description":"Mark and review vehicle mod ZIPs in-game, then delete or organize them when BeamNG closes normally.","icon":"icon.png","tagid":"MODMARKER"}
+{
+  "title": "BeamNG Mod Marker",
+  "tag_line": "Mark vehicle mods in-game for deletion or review. Changes apply when BeamNG closes.",
+  "description": "Review and undo pending marks in-game. On normal exit, Mod Marker deletes ZIPs marked for deletion and moves ZIPs marked as needing work into a separate folder.",
+  "icon": "icon.jpg",
+  "tagid": "MODMARKER"
+}
