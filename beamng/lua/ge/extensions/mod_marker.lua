@@ -21,7 +21,7 @@ local categoryStyles = {removal = removalStyle, work = workStyle, restore = rest
 local muted = {0.68, 0.73, 0.79}
 
 local function message(text)
-  ui_message('Mod Marker: ' .. text, 5, 'modmarkeerder')
+  ui_message('Mod Marker: ' .. text, 5, 'mod_marker')
 end
 
 local function currentVehiclePackage()

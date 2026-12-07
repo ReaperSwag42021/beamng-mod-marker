@@ -21,7 +21,8 @@ local function isModPath(path)
   for segment in path:gmatch('[^/]+') do
     if segment:match('[. ]$') then return false end
   end
-  return path:match('[^/]+$'):lower() ~= 'modmarkeerder_beamng.zip'
+  local filename = path:match('[^/]+$'):lower()
+  return filename ~= 'beamng_mod_marker.zip' and filename ~= 'modmarkeerder_beamng.zip'
 end
 
 function M.archiveForFile(filename)

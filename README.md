@@ -6,8 +6,8 @@ Mark vehicle mod ZIPs for deletion or review directly in BeamNG.drive.
 
 ## Install
 
-1. Download **modmarkeerder_beamng.zip** from [Releases](../../releases).
-2. With BeamNG closed, place the ZIP in your BeamNG user folder's **mods** directory. Keep it zipped and replace the old copy if you are upgrading.
+1. Download **beamng_mod_marker.zip** from [Releases](../../releases/latest).
+2. With BeamNG closed, place the ZIP in your BeamNG user folder's **mods** directory. Keep it zipped. When upgrading, remove the previous Mod Marker ZIP from **mods** so BeamNG loads only the current package.
 3. Start BeamNG normally and make sure **BeamNG Mod Marker** is enabled in the Mod Manager.
 
 ## Mark and review mods
@@ -36,6 +36,6 @@ The supported targets are vehicle packages stored as ZIPs in the active BeamNG u
 
 ## Source and uninstall
 
-The [beamng directory](beamng) contains the add-on source. To build it, zip that directory's **contents** as **modmarkeerder_beamng.zip**. The resulting ZIP should start with **lua**, **scripts**, **settings**, and **mod_info** at its root.
+The [beamng directory](beamng) contains the add-on source. To build it, zip that directory's **contents** as **beamng_mod_marker.zip**. The resulting ZIP should start with **lua**, **scripts**, **settings**, and **mod_info** at its root.
 
-To uninstall, close BeamNG and remove **modmarkeerder_beamng.zip** from the user folder's **mods** directory.
+To uninstall, close BeamNG and remove **beamng_mod_marker.zip** from the user folder's **mods** directory.

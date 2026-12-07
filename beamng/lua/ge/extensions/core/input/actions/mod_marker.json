@@ -3,7 +3,7 @@
     "cat": "general",
     "order": 115,
     "ctx": "tlua",
-    "onDown": "extensions.load('modmarkeerder'); if extensions.modmarkeerder then extensions.modmarkeerder.toggleCurrent() end",
+    "onDown": "extensions.load('mod_marker'); if extensions.mod_marker then extensions.mod_marker.toggleCurrent() end",
     "title": "Mod Marker - Mark for removal",
     "desc": "Queue or undo deletion of the current vehicle's mod ZIP when BeamNG closes."
   },
@@ -11,7 +11,7 @@
     "cat": "general",
     "order": 116,
     "ctx": "tlua",
-    "onDown": "extensions.load('modmarkeerder'); if extensions.modmarkeerder then extensions.modmarkeerder.toggleNeedsWork() end",
+    "onDown": "extensions.load('mod_marker'); if extensions.mod_marker then extensions.mod_marker.toggleNeedsWork() end",
     "title": "Mod Marker - Needs work/update",
     "desc": "Queue or undo moving the current vehicle's mod ZIP to mods/needs-work when BeamNG closes."
   }
