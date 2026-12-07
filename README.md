@@ -16,8 +16,10 @@ Click the Mod Marker icon centered at the top of the screen in an external camer
 
 - **Mark for deletion** queues the vehicle's ZIP for permanent deletion at normal game exit.
 - **Mark as needing work** queues the ZIP for a move into **mods/needs-work** at normal game exit. BeamNG scans this folder on the next launch.
+- **Return to original folder on exit** is available for a ZIP in Needs work when the original folder was recorded. For older packages with an unknown origin, **Move to mods on exit** returns the ZIP to the main **mods** directory.
 - **Undo current vehicle mark** clears the current vehicle's pending action. The button is enabled when its package is marked.
-- **View marked mods and shortcuts** expands the panel to show the package names and paths, an **Undo** button for each entry, and the current keyboard bindings.
+- **View marked mods and shortcuts** expands the panel to show the vehicle names, an **Undo** button for each entry, and the current keyboard bindings.
+- **Show ZIP filename** expands the filename for the current vehicle or a marked entry.
 
 Click outside the panel to close it. The icon is hidden in first-person views. The shortcuts remain available there.
 

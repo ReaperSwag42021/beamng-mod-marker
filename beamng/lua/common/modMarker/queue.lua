@@ -1,7 +1,9 @@
 local M = {}
 local queuePath = '/settings/mod_marker_pending.json'
+local historyPath = '/settings/mod_marker_work_origins.json'
 local workFolder = '/mods/needs-work/'
 local marks
+local origins, historyLoaded
 
 local function normalize(path)
   return type(path) == 'string' and path:gsub('\\', '/') or ''
@@ -44,7 +46,48 @@ local function signature(path)
 end
 
 function M.inWorkFolder(path)
-  return path:sub(1, #workFolder):lower() == workFolder
+  return type(path) == 'string' and path:lower():match('^/mods/needs[ -]work/') ~= nil
+end
+
+local function validOrigin(path, original)
+  return isModPath(path) and M.inWorkFolder(path) and isModPath(original) and not M.inWorkFolder(original)
+    and path:match('[^/]+$'):lower() == original:match('[^/]+$'):lower()
+end
+
+local function getOrigins()
+  if historyLoaded then return origins end
+  historyLoaded = true
+  if not FS:fileExists(historyPath) then
+    origins = {}
+    return origins
+  end
+  local data = jsonReadFile(historyPath)
+  if type(data) ~= 'table' or data.version ~= 1 or type(data.origins) ~= 'table' then return end
+  for path, original in pairs(data.origins) do
+    if not validOrigin(path, original) or path ~= path:lower() then return end
+  end
+  origins = data.origins
+  return origins
+end
+
+function M.returnDestination(path)
+  if not isModPath(path) or not M.inWorkFolder(path) then return end
+  local history = getOrigins()
+  if not history then return end
+  local original = history[path:lower()]
+  return original or ('/mods/' .. path:match('[^/]+$')), original ~= nil
+end
+
+local function saveOrigin(path, original)
+  local history = getOrigins()
+  if not history then return false end
+  local key = path:lower()
+  if history[key] == original then return true end
+  local updated = shallowcopy(history)
+  updated[key] = original
+  if not jsonWriteFile(historyPath, {version = 1, origins = updated}, true, nil, true) then return false end
+  origins = updated
+  return true
 end
 
 function M.get()
@@ -58,7 +101,8 @@ function M.get()
   for key, mark in pairs(data.marks) do
     if type(mark) ~= 'table' or not isModPath(mark.path) or key ~= mark.path:lower()
         or type(mark.name) ~= 'string' or type(mark.signature) ~= 'string'
-        or (mark.category ~= 'removal' and mark.category ~= 'work')
+        or (mark.category ~= 'removal' and mark.category ~= 'work' and mark.category ~= 'restore')
+        or (mark.category == 'restore' and not validOrigin(mark.path, mark.destination))
         or (mark.failure ~= nil and type(mark.failure) ~= 'string') then
       return
     end
@@ -69,6 +113,7 @@ end
 
 function M.reload()
   marks = nil
+  origins, historyLoaded = nil, false
   return M.get()
 end
 
@@ -84,14 +129,25 @@ function M.mark(path, name, category)
   local current = M.reload()
   if not current then return false, 'Could not read the marked mods.' end
   if not isModPath(path) then return false, 'No supported vehicle ZIP is selected.' end
-  if category ~= 'removal' and category ~= 'work' then return false, 'Unknown mark type.' end
+  if category ~= 'removal' and category ~= 'work' and category ~= 'restore' then return false, 'Unknown mark type.' end
   local key = path:lower()
   if current[key] then return false, 'Undo the existing mark first.' end
   if category == 'work' and M.inWorkFolder(path) then return false, 'This package is already in mods/needs-work.' end
+  local destination
+  if category == 'restore' then
+    destination = M.returnDestination(path)
+    if not destination then return false, 'Could not determine where to return the ZIP.' end
+    if FS:fileExists(destination) or FS:directoryExists(destination) then
+      return false, 'A file or folder already uses that return path.'
+    end
+  end
   local fingerprint = signature(path)
   if not fingerprint then return false, 'Could not verify the mod package.' end
   local updated = shallowcopy(current)
-  updated[key] = {path = path, name = tostring(name or path), category = category, signature = fingerprint}
+  updated[key] = {
+    path = path, name = tostring(name or path), category = category,
+    signature = fingerprint, destination = destination
+  }
   return save(updated)
 end
 
@@ -115,11 +171,21 @@ local function apply(mark)
   if mark.category == 'work' then
     if M.inWorkFolder(path) then return true end
     destination = workFolder .. path:match('[^/]+$')
+  elseif mark.category == 'restore' then
+    destination = M.returnDestination(path)
+    if destination ~= mark.destination then return false, 'The return location changed. Undo and queue it again.' end
+  end
+  if destination then
     if FS:fileExists(destination) or FS:directoryExists(destination) then
-      return false, 'A package with that name already exists in mods/needs-work.'
+      return false, mark.category == 'work' and 'A package with that name already exists in mods/needs-work.'
+        or 'A file or folder already uses that return path.'
     end
-    if not FS:directoryExists(workFolder) then FS:directoryCreate(workFolder, true) end
-    if not FS:directoryExists(workFolder) then return false, 'Could not create mods/needs-work.' end
+    local directory = destination:match('^.+/')
+    if not FS:directoryExists(directory) then FS:directoryCreate(directory, true) end
+    if not FS:directoryExists(directory) then return false, 'Could not create the destination folder.' end
+    if mark.category == 'work' and not saveOrigin(destination, path) then
+      return false, 'Could not save the original folder.'
+    end
   end
 
   if FS:isMounted(path) and not FS:unmount(path) then return false, 'BeamNG could not release the ZIP.' end
@@ -143,6 +209,8 @@ function M.applyPending()
       pending.failure = failure
       remaining[key] = pending
       log('W', 'modMarker', mark.path .. ': ' .. failure)
+    elseif M.inWorkFolder(mark.path) and not saveOrigin(mark.path, nil) then
+      log('W', 'modMarker', mark.path .. ': Could not clear the original-folder record.')
     end
   end
   local ok, failure = save(remaining)
