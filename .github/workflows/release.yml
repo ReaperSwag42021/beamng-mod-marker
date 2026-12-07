@@ -15,13 +15,13 @@ jobs:
       - uses: actions/checkout@v4
       - name: Package the Windows app
         run: |
-          zip "BeamNG-Modmarkeerder-${GITHUB_REF_NAME}.zip" \
-            "BeamNG Modmarkeerder.exe" Launcher.cs Modmarkeerder.ps1 \
+          zip "BeamNG-Mod-Marker-${GITHUB_REF_NAME}.zip" \
+            "BeamNG Mod Marker.exe" Launcher.cs Modmarkeerder.ps1 \
             Modmarkeerder.xaml Modmarkeerder.ico Modmarkeerder.png modmarkeerder_beamng.zip README.md "Quick start.txt"
-          unzip -t "BeamNG-Modmarkeerder-${GITHUB_REF_NAME}.zip"
+          unzip -t "BeamNG-Mod-Marker-${GITHUB_REF_NAME}.zip"
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" "BeamNG-Modmarkeerder-${GITHUB_REF_NAME}.zip" \
-            --verify-tag --title "BeamNG Modmarkeerder $GITHUB_REF_NAME" --notes-from-tag
+          gh release create "$GITHUB_REF_NAME" "BeamNG-Mod-Marker-${GITHUB_REF_NAME}.zip" \
+            --verify-tag --title "BeamNG Mod Marker $GITHUB_REF_NAME" --notes-from-tag

@@ -1,4 +1,4 @@
-﻿param([string]$UserFolder = (Join-Path $env:LOCALAPPDATA 'BeamNG/BeamNG.drive/current'))
+param([string]$UserFolder = (Join-Path $env:LOCALAPPDATA 'BeamNG/BeamNG.drive/current'))
 
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName PresentationFramework
@@ -96,7 +96,7 @@ function Restore-Dashboard {
 try {
     try { $ownsMutex = $mutex.WaitOne(0) }
     catch [Threading.AbandonedMutexException] { $ownsMutex = $true }
-    if (-not $ownsMutex) { throw 'Modmarkeerder is already open.' }
+    if (-not $ownsMutex) { throw 'BeamNG Mod Marker is already open.' }
     if (-not (Test-Path -LiteralPath $UserFolder -PathType Container)) {
         throw 'BeamNG user folder was not found. Use -UserFolder to specify its path.'
     }
@@ -213,7 +213,7 @@ try {
     finally { $timer.Stop() }
 }
 catch {
-    [void][Windows.MessageBox]::Show($_.Exception.Message, 'BeamNG Modmarkeerder')
+    [void][Windows.MessageBox]::Show($_.Exception.Message, 'BeamNG Mod Marker')
     exit 1
 }
 finally {

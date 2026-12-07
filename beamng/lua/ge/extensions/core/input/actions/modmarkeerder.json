@@ -4,7 +4,7 @@
     "order": 115,
     "ctx": "tlua",
     "onDown": "extensions.load('modmarkeerder'); if extensions.modmarkeerder then extensions.modmarkeerder.toggleCurrent() end",
-    "title": "Modmarkeerder - Mark for removal",
+    "title": "Mod Marker - Mark for removal",
     "desc": "Mark or unmark the current vehicle's mod package for removal."
   },
   "modmarkeerder_needs_work": {
@@ -12,7 +12,7 @@
     "order": 116,
     "ctx": "tlua",
     "onDown": "extensions.load('modmarkeerder'); if extensions.modmarkeerder then extensions.modmarkeerder.toggleNeedsWork() end",
-    "title": "Modmarkeerder - Needs work/update",
+    "title": "Mod Marker - Needs work/update",
     "desc": "Mark or unmark the current mod vehicle configuration as needing work or an update."
   }
 }

@@ -1,6 +1,6 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="BeamNG Modmarkeerder" Height="560" Width="870" MinHeight="460" MinWidth="670"
+        Title="BeamNG Mod Marker" Height="560" Width="870" MinHeight="460" MinWidth="670"
         WindowStartupLocation="CenterScreen" Background="#11151B" Foreground="#F0F2F5"
         FontFamily="Segoe UI" FontSize="14" UseLayoutRounding="True">
     <Window.Resources>
@@ -51,7 +51,7 @@
             </Button>
             <Image x:Name="AppMark" DockPanel.Dock="Left" Width="54" Height="54" Margin="0,0,14,0" VerticalAlignment="Center"/>
             <StackPanel>
-                <TextBlock Text="BeamNG Modmarkeerder" FontSize="30" FontWeight="SemiBold"/>
+                <TextBlock Text="BeamNG Mod Marker" FontSize="30" FontWeight="SemiBold"/>
                 <TextBlock Text="Default keys   Ctrl+Alt+F10  Mark for removal   |   Ctrl+Alt+F11  Needs update"
                            Foreground="#B4BECC" Margin="0,5,12,0" TextWrapping="Wrap"/>
             </StackPanel>

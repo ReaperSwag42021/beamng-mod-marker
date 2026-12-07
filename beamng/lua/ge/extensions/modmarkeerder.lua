@@ -66,7 +66,7 @@ local function nextMarkId()
 end
 
 local function message(text)
-  ui_message('Modmarkeerder: ' .. text, 5, 'modmarkeerder')
+  ui_message('Mod Marker: ' .. text, 5, 'modmarkeerder')
 end
 
 local function findPackage(filename)

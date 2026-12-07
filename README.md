@@ -1,13 +1,13 @@
-# BeamNG Modmarkeerder
+# BeamNG Mod Marker
 
-<img src="Modmarkeerder.png" width="72" alt="BeamNG Modmarkeerder icon">
+<img src="Modmarkeerder.png" width="72" alt="BeamNG Mod Marker icon">
 
 **Flag vehicle mods while you drive and review them in the Windows dashboard.**
 
 ## Quick start
 
 1. Download a ZIP from [Releases](../../releases) and extract it.
-2. Close BeamNG.drive for first-time setup, then double-click **BeamNG Modmarkeerder.exe**. Click **Start BeamNG** to launch the game through Steam.
+2. Close BeamNG.drive for first-time setup, then double-click **BeamNG Mod Marker.exe**. Click **Start BeamNG** to launch the game through Steam.
 3. Drive a mod vehicle and press **Ctrl+Alt+F10** to mark its package for removal, or **Ctrl+Alt+F11** to mark the current configuration as needing work. Press the same shortcut again to undo the mark.
 4. Review your saved marks in the dashboard. Select a row and click **Unmark selected** to undo a mark there.
 
@@ -24,7 +24,7 @@ Both settings are enabled by default and can be changed in the dashboard.
 
 | Problem | What to check |
 | --- | --- |
-| Shortcut does nothing | Enable the add-on in the Mod Manager. To rebind it, search for **Modmarkeerder** under **Options > Controls**. |
+| Shortcut does nothing | Enable the add-on in the Mod Manager. To rebind it, search for **Mod Marker** under **Options > Controls**. |
 | No marks appeared | Check that the dashboard uses the same BeamNG user folder as the game and mark a modded vehicle. |
 | Custom BeamNG user folder | Start the launcher with **-UserFolder** followed by the path to the active user folder. |
 | Package not detected | Standalone ZIPs and identifiable packages under **mods/unpacked** are supported. Some loose parts cannot be mapped to a package. |
