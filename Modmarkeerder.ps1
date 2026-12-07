@@ -120,6 +120,8 @@ try {
     [xml]$layout = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'Modmarkeerder.xaml') -Raw -Encoding UTF8
     $reader = [Xml.XmlNodeReader]::new($layout)
     $window = [Windows.Markup.XamlReader]::Load($reader)
+    $window.Icon = [Windows.Media.Imaging.BitmapFrame]::Create([Uri]::new((Join-Path $PSScriptRoot 'Modmarkeerder.ico')))
+    $window.FindName('AppMark').Source = [Windows.Media.Imaging.BitmapFrame]::Create([Uri]::new((Join-Path $PSScriptRoot 'Modmarkeerder.png')))
     $list = $window.FindName('ModList')
     $empty = $window.FindName('EmptyList')
     $count = $window.FindName('MarkCount')

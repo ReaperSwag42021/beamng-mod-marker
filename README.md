@@ -1,5 +1,7 @@
 # BeamNG Modmarkeerder
 
+<img src="Modmarkeerder.png" width="72" alt="BeamNG Modmarkeerder icon">
+
 **Flag vehicle mods while you drive. Review the list when you quit.**
 
 A Windows utility for sorting through your BeamNG.drive mod library. Flag a vehicleâ€™s mod package in-game and get a plain-text checklist on your desktop at the end of the session.

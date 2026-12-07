@@ -40,6 +40,7 @@
         <DockPanel Margin="0,0,0,24">
             <Button x:Name="LaunchButton" DockPanel.Dock="Right" VerticalAlignment="Center"
                     Content="Start BeamNG" Background="#FF9C5C" Foreground="#17110E" BorderBrush="#FF9C5C"/>
+            <Image x:Name="AppMark" DockPanel.Dock="Left" Width="54" Height="54" Margin="0,0,14,0" VerticalAlignment="Center"/>
             <StackPanel>
                 <TextBlock Text="BeamNG Modmarkeerder" FontSize="30" FontWeight="SemiBold"/>
                 <TextBlock Text="Ctrl+Alt+F10  Verwijderlijst   |   Ctrl+Alt+F11  Needs work/update"
